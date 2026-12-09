@@ -49,13 +49,13 @@ agy --version
 ## 准备令牌
 
 1. 在 [模型广场](/docs/token/1-intro.html) 查看要用的模型 ID，以及它属于哪个令牌分组。
-2. 按 [创建 API 令牌](/docs/register/4-token.html) 创建令牌。本页示例对应的分组是 **gemini**（模型广场显示为 gemini 普通渠道），模型 ID 为 `gemini-4-carbon`、`gemini-4-hydrogen`、`gemini-4-neon`。
+2. 按 [创建 API 令牌](/docs/register/4-token.html) 创建令牌。本页示例对应的分组是 **gemini**（模型广场显示为 gemini 普通渠道）。模型分三组：`gemini-4-hydrogen`、`gemini-4-carbon`、`gemini-4-neon`。每条模型 ID 都要带思考档位后缀，例如 `gemini-4-hydrogen-medium`。
 3. 令牌提交后只显示一次，在弹窗里复制完整密钥。
 
 ![](/assets/image/QuickStart/010.webp)
 
 ::: important 模型 ID 必须属于当前令牌的分组
-分组选错时，请求会报模型不存在。如果你的令牌不在 **gemini** 分组，不要沿用下面的三个模型 ID，改成模型广场里该分组实际列出的 ID，并同步修改 `defaultModelId`。
+分组选错时，请求会报模型不存在。如果你的令牌不在 **gemini** 分组，不要沿用下面的模型 ID，改成模型广场里该分组实际列出的 ID，并同步修改 `defaultModelId`。
 :::
 
 ## 打开配置文件
@@ -109,24 +109,72 @@ mkdir -p ~/.gemini/config
     "wireProtocol": "genai"
   },
   "models": {
-    "defaultModelId": "gemini-4-carbon",
+    "defaultModelId": "gemini-4-hydrogen-medium",
     "list": [
+      {
+        "maxOutputTokens": 65536,
+        "maxTokens": 1048576,
+        "modelId": "gemini-4-hydrogen-low",
+        "supportsImages": true
+      },
+      {
+        "maxOutputTokens": 65536,
+        "maxTokens": 1048576,
+        "modelId": "gemini-4-hydrogen-medium",
+        "supportsImages": true
+      },
+      {
+        "maxOutputTokens": 65536,
+        "maxTokens": 1048576,
+        "modelId": "gemini-4-hydrogen-high",
+        "supportsImages": true
+      },
+      {
+        "maxOutputTokens": 65536,
+        "maxTokens": 1048576,
+        "modelId": "gemini-4-hydrogen-xhigh",
+        "supportsImages": true
+      },
       {
         "maxOutputTokens": 32768,
         "maxTokens": 1048576,
-        "modelId": "gemini-4-carbon",
+        "modelId": "gemini-4-carbon-low",
+        "supportsImages": true
+      },
+      {
+        "maxOutputTokens": 32768,
+        "maxTokens": 1048576,
+        "modelId": "gemini-4-carbon-medium",
+        "supportsImages": true
+      },
+      {
+        "maxOutputTokens": 32768,
+        "maxTokens": 1048576,
+        "modelId": "gemini-4-carbon-high",
         "supportsImages": true
       },
       {
         "maxOutputTokens": 65536,
         "maxTokens": 1048576,
-        "modelId": "gemini-4-hydrogen",
+        "modelId": "gemini-4-neon-low",
         "supportsImages": true
       },
       {
         "maxOutputTokens": 65536,
         "maxTokens": 1048576,
-        "modelId": "gemini-4-neon",
+        "modelId": "gemini-4-neon-medium",
+        "supportsImages": true
+      },
+      {
+        "maxOutputTokens": 65536,
+        "maxTokens": 1048576,
+        "modelId": "gemini-4-neon-high",
+        "supportsImages": true
+      },
+      {
+        "maxOutputTokens": 65536,
+        "maxTokens": 1048576,
+        "modelId": "gemini-4-neon-xhigh",
         "supportsImages": true
       }
     ]
@@ -141,8 +189,9 @@ mkdir -p ~/.gemini/config
 - `url` 填根地址，不要加 `/v1` 或 `/v1beta`。示例用的是全球端点 `https://cf.api.fan`。延迟敏感时可以改成优化端点 `https://slb-v1.api.fan`。`https://www.packyapi.ai` 是控制台网页，不能填在这里。
 - `wireProtocol` 保持 `genai`。这里的 Gemini 模型走 Gemini 原生协议，不是 OpenAI 协议。
 - `enabled` 保持 `true`。
-- `defaultModelId` 必须是 `models.list` 里的某一个 `modelId`。
-- `maxTokens` 是上下文长度，`maxOutputTokens` 是单次输出上限。示例里的数字与当前这组模型一致：`gemini-4-carbon` 的输出上限是 `32768`，另外两个是 `65536`。换成别的模型时，按模型广场标注调整。
+- `defaultModelId` 必须是 `models.list` 里的某一个 `modelId`。示例默认是 `gemini-4-hydrogen-medium`。
+- 模型 ID 要带思考档位后缀：`gemini-4-hydrogen` 和 `gemini-4-neon` 有 `low`、`medium`、`high`、`xhigh`；`gemini-4-carbon` 有 `low`、`medium`、`high`。不要只写不带后缀的基础名。
+- `maxTokens` 是上下文长度，`maxOutputTokens` 是单次输出上限。示例里三组都是 `1048576`。`gemini-4-carbon-*` 的输出上限是 `32768`，`gemini-4-hydrogen-*` 和 `gemini-4-neon-*` 是 `65536`。换成别的模型时，按模型广场标注调整。
 
 密钥和地址都写在这份 `config.json` 里。不要改用环境变量，也不要写到 `~/.gemini/antigravity-cli/settings.json`。那个文件管不了这里的网关。
 
@@ -154,7 +203,7 @@ mkdir -p ~/.gemini/config
 agy models
 ```
 
-输出里能看到配置中的模型 ID，就说明这份文件已经被读到。默认模型是 `gemini-4-carbon`。
+输出里能看到配置中的模型 ID，就说明这份文件已经被读到。默认模型是 `gemini-4-hydrogen-medium`。
 
 ![](/assets/image/Antigravity/03-models.webp)
 
